@@ -1,5 +1,9 @@
 # DataStraw – Smart Roster Management System
 
+**Live Deployed Application:** **[https://smart-roster-management-system-bice.vercel.app](https://smart-roster-management-system-bice.vercel.app)**  
+**Backend API & Socket.IO Endpoint:** `https://smart-roster-management-system-w6kc.onrender.com`  
+**Demo Login:** `admin@datastraw.com` / `Admin@123` *(or create a new account via the **Sign Up** tab powered by Neon Managed Better Auth)*
+
 > **Repository Description:** Full-stack, real-time workforce scheduling and roster management system built with React, Tailwind CSS, Python Flask, Flask-SocketIO, and PostgreSQL for multi-brand D2C customer experience operations.
 
 ---
@@ -23,7 +27,7 @@ Instead of treating scheduling like a static calendar, the system models real op
 - **Backend:** Python 3.10, Flask, Flask-SQLAlchemy, Flask-Migrate (Alembic), Flask-SocketIO, Flask-CORS, PyJWT, Werkzeug, Gunicorn + Gevent
 - **Database:** PostgreSQL (`psycopg2-binary`, 19 normalized relational tables)
 - **Testing:** Pytest against a dedicated PostgreSQL test database (`smart_roster_test_db`)
-- **Deployment Ready:** Vercel (Frontend), Render (Backend), Managed PostgreSQL
+- **Deployed Live:** Vercel (Frontend), Render (Backend), Neon PostgreSQL & Neon Managed Better Auth
 
 ---
 
@@ -182,23 +186,34 @@ Tests run against a dedicated PostgreSQL test database (`smart_roster_test_db`) 
 
 ---
 
-## 11. Live Deployment Process & Status
+## 11. Deployment
 
-### Live Application URL
-- **Complete App (Frontend + Backend + Neon Database):** **[https://smart-roster-management-system-bice.vercel.app](https://smart-roster-management-system-bice.vercel.app)**
-- **Backend API & Socket.IO Server (Render):** `https://smart-roster-management-system-w6kc.onrender.com`
+The application uses a three-tier cloud deployment connected automatically through GitHub (`main` branch):
 
-### Deployment Architecture & Status
-| Component | Platform | Target / Branch | Status |
+| Component | Hosting Platform | Root / Branch | Live Status |
 | :--- | :--- | :--- | :--- |
-| **Frontend (React + Vite)** | Vercel | `frontend/` (`main` auto-deploy) | Live & Connected |
-| **Backend (Flask + Socket.IO)** | Render | `backend/` (`GeventWebSocketWorker`) | Live & Healthy (`/api/health` → 200) |
-| **Database (19 Tables + Seed)** | Neon PostgreSQL | `raspy-wave-91559000` (`production`) | Migrated & Seeded |
-| **Authentication** | Neon Managed Better Auth + JWT | Trusted Origin: Vercel + `localhost:5173` | Live & Verified |
+| **Frontend (React + Vite)** | Vercel | `frontend/` (`main` auto-deploy) | Live (`HTTP 200`) |
+| **Backend (Flask + Socket.IO)** | Render | `backend/` (`GeventWebSocketWorker`) | Live (`/api/health` → `200`, `database: true`) |
+| **Database (19 Tables + Seed)** | Neon PostgreSQL | `raspy-wave-91559000` (`production`) | Migrated & Seeded (`34` employees, `10` brands) |
+| **Authentication** | Neon Managed Better Auth + JWT | Trusted origins: Vercel + `localhost:5173` | Live & Verified |
 
-### How Deployment Was Connected
-1. **Neon PostgreSQL & Neon Auth:** Linked project `raspy-wave-91559000` (`production`), ran `neon deploy` to provision Managed Better Auth (`better_auth`), applied Alembic migrations (`flask db upgrade`), seeded 34 employees / 10 brands / 3 pods / 5 processes (`seed/sample_data.py`), and registered `https://smart-roster-management-system-bice.vercel.app` as a trusted Neon Auth origin.
-2. **Render Web Service (`backend/`):** Deployed via Gunicorn + `GeventWebSocketWorker` (`flask db upgrade && python seed/sample_data.py && gunicorn ...`) with `DATABASE_URL` (pooled Neon URL), `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL`, `SOCKETIO_ASYNC_MODE=gevent`, and `FRONTEND_URL` / `CORS_ORIGINS` set to the Vercel URL.
-3. **Vercel Frontend (`frontend/`):** Deployed from `frontend/` (`npm run build` → `dist`), configured with `VITE_API_BASE_URL`, `VITE_SOCKET_URL`, and `VITE_NEON_AUTH_URL`, and wired via `frontend/vercel.json` for SPA routing.
+### Step-by-Step Deployment Architecture & Process
 
-> *Note:* Render's free tier sleeps after 15 minutes of inactivity, so the first request after idle may take ~30 seconds to wake up.
+1. **Managed PostgreSQL & Neon Auth (`Neon`)**
+   - Linked Neon project `raspy-wave-91559000` (`production` branch) using `neon init` and provisioned Managed Better Auth (`better_auth`) via `neon deploy`.
+   - Applied all Alembic schema migrations (`flask db upgrade`) directly against Neon's unpooled Postgres URL and ran the idempotent seed script (`python seed/sample_data.py`).
+   - Added `https://smart-roster-management-system-bice.vercel.app` to Neon Auth's trusted domains (`neon neon-auth domain add`) so browser sign-up and sign-in requests pass origin checks.
+
+2. **Flask + Socket.IO Backend (`Render`)**
+   - Connected the GitHub repository to a Render Python Web Service with Root Directory `backend`.
+   - **Build Command:** `pip install -r requirements.txt`
+   - **Start Command:** `flask db upgrade && python seed/sample_data.py && gunicorn -k geventwebsocket.gunicorn.workers.GeventWebSocketWorker -w 1 --bind 0.0.0.0:$PORT run:app`
+   - Using `GeventWebSocketWorker` with `SOCKETIO_ASYNC_MODE=gevent` enables full WebSocket and polling real-time sync in production.
+   - Configured `DATABASE_URL` (Neon pooled URL), `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL`, `SECRET_KEY`, `JWT_SECRET_KEY`, `FRONTEND_URL`, and `CORS_ORIGINS` (`https://smart-roster-management-system-bice.vercel.app`).
+
+3. **React + Vite Frontend (`Vercel`)**
+   - Connected the GitHub repository to Vercel with Root Directory `frontend` and `frontend/vercel.json` for React Router SPA fallback rewrites.
+   - Configured build-time environment variables `VITE_API_BASE_URL`, `VITE_SOCKET_URL`, and `VITE_NEON_AUTH_URL` pointing to the live Render and Neon Auth endpoints.
+   - Every push to GitHub `main` triggers automatic rebuilds on both Vercel and Render.
+
+> *Note:* Render's free tier spins down after 15 minutes of inactivity, so the first request after an idle period may take ~30 seconds to wake up.
