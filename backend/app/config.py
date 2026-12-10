@@ -26,9 +26,9 @@ class Config:
         'pool_recycle': 300,
     }
 
-    FRONTEND_URL = os.environ.get('FRONTEND_URL', 'http://localhost:5173')
+    FRONTEND_URL = os.environ.get('FRONTEND_URL', 'http://localhost:5173').strip().rstrip('/')
     raw_origins = os.environ.get('CORS_ORIGINS', FRONTEND_URL)
-    CORS_ORIGINS = [origin.strip() for origin in raw_origins.split(',') if origin.strip()]
+    CORS_ORIGINS = [origin.strip().rstrip('/') for origin in raw_origins.split(',') if origin.strip()]
 
     SOCKETIO_ASYNC_MODE = os.environ.get('SOCKETIO_ASYNC_MODE', 'threading')
 

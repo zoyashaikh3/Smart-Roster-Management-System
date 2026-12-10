@@ -1,6 +1,13 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+const PROD_BACKEND_API = 'https://smart-roster-management-system-w6kc.onrender.com/api';
+const rawApiUrl = import.meta.env.VITE_API_BASE_URL;
+const API_BASE_URL =
+  rawApiUrl && !rawApiUrl.includes('your-render-backend')
+    ? rawApiUrl
+    : import.meta.env.PROD
+      ? PROD_BACKEND_API
+      : 'http://localhost:5000/api';
 
 const api = axios.create({
   baseURL: API_BASE_URL,

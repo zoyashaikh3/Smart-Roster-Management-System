@@ -1,6 +1,13 @@
 import { io } from 'socket.io-client';
 
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
+const PROD_SOCKET_URL = 'https://smart-roster-management-system-w6kc.onrender.com';
+const rawSocketUrl = import.meta.env.VITE_SOCKET_URL;
+const SOCKET_URL =
+  rawSocketUrl && !rawSocketUrl.includes('your-render-backend')
+    ? rawSocketUrl
+    : import.meta.env.PROD
+      ? PROD_SOCKET_URL
+      : 'http://localhost:5000';
 
 let socketInstance = null;
 
