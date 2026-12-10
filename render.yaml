@@ -13,9 +13,11 @@ services:
       - key: PYTHON_VERSION
         value: 3.10.9
       - key: DATABASE_URL
-        fromDatabase:
-          name: smart-roster-postgres
-          property: connectionString
+        sync: false
+      - key: NEON_AUTH_BASE_URL
+        sync: false
+      - key: NEON_AUTH_JWKS_URL
+        sync: false
       - key: SECRET_KEY
         generateValue: true
       - key: JWT_SECRET_KEY
@@ -24,8 +26,3 @@ services:
         sync: false
       - key: CORS_ORIGINS
         sync: false
-
-databases:
-  - name: smart-roster-postgres
-    databaseName: smart_roster_db
-    plan: free

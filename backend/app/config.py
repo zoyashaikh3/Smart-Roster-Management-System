@@ -36,6 +36,9 @@ class Config:
     ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'Admin@123')
     ADMIN_NAME = os.environ.get('ADMIN_NAME', 'Operations Manager')
 
+    NEON_AUTH_BASE_URL = os.environ.get('NEON_AUTH_BASE_URL', '')
+    NEON_AUTH_JWKS_URL = os.environ.get('NEON_AUTH_JWKS_URL', '')
+
 
 class TestConfig(Config):
     TESTING = True
