@@ -3,8 +3,8 @@ services:
     name: smart-roster-backend
     env: python
     rootDir: backend
-    buildCommand: pip install -r requirements.txt && flask db upgrade
-    startCommand: gunicorn -k geventwebsocket.gunicorn.workers.GeventWebSocketWorker -w 1 --bind 0.0.0.0:$PORT run:app
+    buildCommand: pip install -r requirements.txt
+    startCommand: flask db upgrade && python seed/sample_data.py && gunicorn -k geventwebsocket.gunicorn.workers.GeventWebSocketWorker -w 1 --bind 0.0.0.0:$PORT run:app
     envVars:
       - key: FLASK_ENV
         value: production
